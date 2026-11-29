@@ -139,6 +139,9 @@ class Shape {
         this.renderStagingArrow(context);
     }
 
+    // TODO: Change this function to render the simulated path of the ball
+    // That way the user can clearly see where it will go
+    // Might not be possible without some extra context of the board
     renderStagingArrow(context) {
         // context.strokeStyle = invertColor(context.fillStyle);
         context.beginPath();

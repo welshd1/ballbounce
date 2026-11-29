@@ -7,6 +7,9 @@ As of October 2026, I have grown tired of AI programming. I created this repo to
 ## Contributing
 Feel free to open a PR with your own creations.
 
+## Requirements
+The server requires Node.js 20.19.0 or newer. Upgrade your Node.js runtime before running `node server.js`.
+
 ## Ball Orbits
 <p align="center">
   <img src="https://media.discordapp.net/attachments/839537328741417031/1571519567891529929/20261115-1337-14.5353618.gif?ex=6afb0726&is=6af9b5a6&hm=29186e1bc602a3ce70dba6ef0e7b5f045c46825b871ab171986c389aaca1105c" alt="animated" />
