@@ -24,12 +24,15 @@ const ui = {
     ADD_BUTTON: 'add-button',
     ADD_BALL_SETTINGS_WRAPPER: 'add-ball-settings',
     MOUSE_GRAVITY_SETTINGS_WRAPPER: 'mouse-gravity-settings',
-    PAUSE_BUTTTON: 'pause-button'
+    PAUSE_BUTTTON: 'pause-button',
+    SAVE_BUTTTON: 'save-button'
 }
 
 const shapeTypes = {
     BALL: 'ball'
 }
+
+const client = new CanvasClient(document.location.origin);
 
 class GravityBoard {
     mouseMode;
@@ -248,7 +251,7 @@ class GravityBoardController {
         this.ballBorderColor = document.getElementById(ui.BALL_BORDER_COLOR)
         this.addButton = document.getElementById(ui.ADD_BUTTON);
         this.pauseButton = document.getElementById(ui.PAUSE_BUTTTON);
-
+        this.saveButton = document.getElementById(ui.SAVE_BUTTTON);
         this.mouseMode = MouseMode.ADD;
         this.isStaging = false;
 
@@ -326,6 +329,11 @@ class GravityBoardController {
                 this.velocityAdjustment(event.key);
             }
         });
+
+        document.saveButton.addEventListener('click', () => {
+            
+            client.createBoard(serializeGravityBoard(this.#board));
+        })
 
     }
 
@@ -430,38 +438,18 @@ class GravityBoardController {
     }
 }
 
-window.onload = () => {
-    // board = new GravityBoard('field', 2560, 1200);
-    let sample = `{
-    "id": "guid",
-    "author": "authorId",
-    "createDate": "",
-    "board": {
-        "type": "gravity",
-        "backgroundColor": "",
-        "shapes": [
-            {
-                "type": "ball",
-                "x": 100,
-                "y": 100,
-                "mass": 10,
-                "isAffectedByGravity": true,
-                "exertsGravity": false,
-                "isTrailEnabled": true,
-                "width": 10,
-                "borderWidth": 2,
-                "color": "white",
-                "borderColor": "red",
-                "xVelocity": 5,
-                "yVelocity": 0
-            }
-        ]
+window.onload = async () => {
+    let board;
+
+    let canvasId = tryGetCanvasIdFromUrl();
+
+    if (canvasId) {
+        let boardJson = await client.getBoard('6b1568cdf53a20c6fa20fc4c');
+        board = deserializeGravityBoard(boardJson);
     }
-}`
-    let board = deserializeGravityBoard(sample);
-    
-    let centerBall = new Ball(1280, 600, 100, false, true, false, 30, 2, 'white', 'blue');
-    board.addShape(centerBall);
+    else {
+        board = new GravityBoard('field', 2560, 1200);
+    }
 
     board.start();
 
@@ -521,4 +509,12 @@ function serializeGravityBoard(board) {
     jsonBoard.shapes = shapes;
     console.log(JSON.stringify(jsonBoard))
     return JSON.stringify(jsonBoard);
+}
+
+function tryGetCanvasIdFromUrl() {
+    let params = new URLSearchParams(document.location.search);
+    let canvasId = params.get('canvasId');
+    if (canvasId)
+        return canvasId;
+    return null;
 }
